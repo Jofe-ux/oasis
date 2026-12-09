@@ -1,0 +1,11 @@
+{
+  "name": "oasis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web pública y sistema de control de Oasis (billar, piscina y salón de eventos)",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=24" }
+}

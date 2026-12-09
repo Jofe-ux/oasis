@@ -1,0 +1,26 @@
+# Configuración de Render (New > Blueprint). El plan starter con disco es de pago.
+services:
+  - type: web
+    name: oasis
+    runtime: node
+    region: virginia
+    plan: starter
+    buildCommand: node --version
+    startCommand: npm start
+    healthCheckPath: /api/publico
+    autoDeployTrigger: commit
+    disk:
+      name: datos
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /var/data
+      - key: TZ
+        value: America/La_Paz
+      - key: CODIGO_INSTALACION
+        generateValue: true

@@ -1,0 +1,6 @@
+datos/
+node_modules/
+.claude/
+.env
+*.respaldo.json
+*.log
