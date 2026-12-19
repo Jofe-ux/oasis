@@ -28,7 +28,7 @@ section { padding: 100px 0; scroll-margin-top: 60px; }
 .barra.solida, .barra.abierta { background: var(--oscuro); box-shadow: 0 6px 24px #0003; }
 .barra .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 72px; flex-wrap: wrap; }
 .marca { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 800; font-size: 1.4rem; }
-.marca img { height: 44px; width: 44px; object-fit: cover; border-radius: 50%; }
+.marca img { height: 56px; width: 56px; object-fit: cover; border-radius: 50%; }
 .barra nav { display: flex; gap: 28px; }
 .barra nav a { color: inherit; text-decoration: none; padding: 6px 0; background: linear-gradient(var(--acento), var(--acento)) left bottom / 0 2px no-repeat; transition: background-size .25s; }
 .barra nav a:hover { background-size: 100% 2px; }
