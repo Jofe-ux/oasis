@@ -12,7 +12,7 @@ de cobro y textos. Migrar antes significa reescribir dos veces.
 | Tema | Decisión | Motivo |
 |---|---|---|
 | Estructura | Un repositorio con `backend/` y `frontend/` | Un solo `git push` despliega todo |
-| Versión actual | Etiqueta `v1-node` en git y se conserva | Sirve de referencia y de vuelta atrás |
+| Versión actual | Etiqueta `v1-node` en git; el código sigue en la raíz hasta la etapa 8 | Sirve de referencia y de vuelta atrás, y `npm start` no deja de funcionar |
 | Base de datos | SQLite en disco al empezar; PostgreSQL si crece | Mismo costo que hoy, sin servicio extra |
 | Transacciones | `ATOMIC_REQUESTS` y modo `IMMEDIATE` de SQLite | Evita descontar stock dos veces |
 | API | Django REST Framework + `drf-spectacular` | Genera los tipos de TypeScript solos |
@@ -32,11 +32,11 @@ de cobro y textos. Migrar antes significa reescribir dos veces.
 Cada etapa termina con algo que se puede probar y con su propio commit.
 Tamaño: S = una sesión corta, M = una sesión larga, L = varias sesiones.
 
-### Etapa 0: Preparación (S)
-- Etiquetar la versión actual (`v1-node`) y mover el código a `legacy/`.
-- Escribir el contrato de la API actual: cada ruta con su cuerpo y su respuesta.
-- Guardar una copia de la base de datos real como dato de prueba para la etapa 6.
-- **Listo cuando:** el contrato está en `docs/api.md` y `npm test` sigue pasando en `legacy/`.
+### Etapa 0: Preparación (S) — HECHA
+- Etiqueta `v1-node` en git (no se movió el código: se moverá a `legacy/` en la etapa 8).
+- Contrato de la API en `docs/api.md`, con sus 29 rutas.
+- Datos de prueba inventados: `node scripts/generar-datos-prueba.js` crea `datos-prueba/` y `esperado.json` con los totales que debe reproducir el importador de la etapa 6. No se usa la base real para no publicar información del negocio.
+- **Listo cuando:** `docs/api.md` cubre todas las rutas y `npm test` sigue pasando. Cumplido.
 
 ### Etapa 1: Base de Django (M)
 - Proyecto en `backend/`, con Python 3.12 o más nuevo y entorno virtual.
@@ -78,7 +78,8 @@ Reglas: tipos generados desde OpenAPI, nada de `any`, un solo cliente de API, er
 
 ### Etapa 6: Pasar los datos reales (S)
 - Comando `manage.py importar_legacy ruta/oasis.db` que lee la base y las fotos de la versión actual.
-- Se compara: cantidad de filas, total cobrado por día y stock de cada producto.
+- Se compara con `esperado.json`: cantidad de filas, total cobrado por día, servicio y forma de pago, ganancia en productos, stock y reservas.
+- Las contraseñas se guardan como `sal:scrypt` y Django no las entiende: o se agrega un verificador propio, o cada usuario crea una contraseña nueva.
 - **Listo cuando:** los totales de caja de los últimos días coinciden al centavo.
 
 ### Etapa 7: Publicación (M)
