@@ -1,6 +1,8 @@
 """La página pública. Se arma en el servidor: el texto, los precios y las fotos ya vienen en el
 HTML (lo leen bien los buscadores y se ve rápido). El script solo añade lo que depende del
 navegador: calendario, "abierto ahora", menú y animaciones."""
+from django.conf import settings
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
@@ -54,3 +56,15 @@ def portada(request):
                      'dias': c['horarios']['dias'] if horarios else None},
     }
     return render(request, 'oasis/portada.html', contexto)
+
+
+@require_GET
+def panel(request):
+    """El panel de administración (React). Se compila con `npm run build` en la carpeta frontend."""
+    ruta = settings.BASE_DIR / 'publico' / 'panel' / 'index.html'
+    if not ruta.is_file():
+        return HttpResponse('Falta compilar el panel: abre la carpeta frontend y ejecuta "npm install" y luego "npm run build".',
+                            status=503, content_type='text/plain; charset=utf-8')
+    respuesta = FileResponse(open(ruta, 'rb'), content_type='text/html; charset=utf-8')
+    respuesta['Cache-Control'] = 'no-cache'   # la página apunta a archivos con nombre nuevo en cada compilación
+    return respuesta

@@ -92,3 +92,14 @@ def test_estaticos_se_sirven_desde_la_raiz(cliente):
         r = cliente.get(ruta)
         assert r.status_code == 200 and tipo in r['Content-Type'], ruta
     assert cliente.get('/img/../db.sqlite3').status_code == 404
+
+
+def test_el_panel_se_sirve_en_panel_y_avisa_si_falta_compilarlo(cliente, settings, tmp_path):
+    settings.BASE_DIR = tmp_path
+    r = cliente.get('/panel')
+    assert r.status_code == 503 and b'npm run build' in r.content
+    (tmp_path / 'publico' / 'panel').mkdir(parents=True)
+    (tmp_path / 'publico' / 'panel' / 'index.html').write_text('<div id="raiz"></div>', encoding='utf-8')
+    for ruta in ('/panel', '/panel/'):
+        r = cliente.get(ruta)
+        assert r.status_code == 200 and b'id="raiz"' in b''.join(r.streaming_content) and r['Cache-Control'] == 'no-cache'

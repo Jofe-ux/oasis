@@ -10,3 +10,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 backend/test_oasis.db*
+backend/publico/panel/
+backend/esquema.yml
+frontend/*.tsbuildinfo

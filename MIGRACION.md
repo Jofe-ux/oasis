@@ -77,7 +77,7 @@ Tamaño: S = una sesión corta, M = una sesión larga, L = varias sesiones.
   - Los enlaces `#seccion` ya funcionan solos, sin esperar al script.
   - El enlace «Ingreso del personal» apunta a `/panel`, que en Django llega en la etapa 5.
 
-### Etapa 5: Panel en React y TypeScript (L)
+### Etapa 5: Panel en React y TypeScript (L) — HECHA
 Orden de pantallas, de la más usada a la menos usada:
 1. Entrar y crear primera cuenta.
 2. Billar y Piscina (cronómetros con la hora del servidor, cobro, productos).
@@ -87,7 +87,12 @@ Orden de pantallas, de la más usada a la menos usada:
 6. Configuración, Página web y Usuarios (formularios con borrador y "Guardar cambios").
 
 Reglas: tipos generados desde OpenAPI, nada de `any`, un solo cliente de API, errores del servidor mostrados al usuario.
-- **Listo cuando:** se hace el recorrido completo (abrir mesa, agregar bebida, cobrar, reservar, ver caja) solo desde el navegador.
+- **Listo cuando:** se hace el recorrido completo (abrir mesa, agregar bebida, cobrar, reservar, ver caja) solo desde el navegador. Cumplido: recorrido hecho en el navegador con datos de prueba (entrar, abrir mesa, agregar gaseosa, cobrar, reservar con adelanto y ver la caja con gráficos), sin errores en la consola.
+  - Código en `frontend/`: React 19, TypeScript estricto, Vite, TanStack Query y Recharts. Se compila a `backend/publico/panel/` y Django lo sirve en `/panel`.
+  - Los tipos salen del esquema OpenAPI (`npm run tipos`). La configuración, que el esquema describe como diccionario libre, se tipó a mano en `src/api/modelos.ts`.
+  - El cobro en vivo del panel se probó contra los mismos 1.000 casos que Python y Node (`npm test`); usa enteros para dar los mismos centavos que el servidor.
+  - **Cambio respecto al plan:** no se usó Tailwind ni shadcn. Se conservó la hoja de estilos del panel actual para que se vea igual y no haya que reaprender nada. Sí se usó Recharts, cargado solo al abrir Caja.
+  - Pantallas de configuración con borrador: nada se envía hasta pulsar «Guardar cambios».
 
 ### Etapa 6: Pasar los datos reales (S)
 - Comando `manage.py importar_legacy ruta/oasis.db` que lee la base y las fotos de la versión actual.
