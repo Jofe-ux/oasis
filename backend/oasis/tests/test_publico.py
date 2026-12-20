@@ -131,7 +131,7 @@ def test_el_pie_muestra_contacto_y_solo_las_redes_configuradas(cliente):
     pie = html[html.index('<footer>'):html.index('</footer>')]
     assert 'tel:72812705' in pie and 'Av. Ganadera' in pie and 'https://maps.app.goo.gl/x' in pie and 'Explora' in pie
     assert 'aria-label="Facebook"' in pie and 'aria-label="TikTok"' in pie and 'aria-label="Instagram"' not in pie
-    assert 'aria-label="WhatsApp"' in pie and 'Ingreso del personal' in pie
+    assert 'aria-label="WhatsApp"' in pie and 'Ingreso del personal' not in pie and 'href="/panel"' not in pie
 
 
 def test_el_boton_flotante_usa_el_logo_y_no_dice_whatsapp(cliente):
