@@ -1,0 +1,106 @@
+# Plan de migración: Node a Django + React/TypeScript
+
+Meta: mismas funciones y mismas reglas de cobro que la versión actual, escritas en las
+tecnologías que mantendrá el dueño del código. No se cambia ninguna regla de negocio
+durante la migración: lo nuevo se agrega después.
+
+## Cuándo empezar
+Solo cuando el dueño del local haya visto la versión actual y confirmado precios, reglas
+de cobro y textos. Migrar antes significa reescribir dos veces.
+
+## Decisiones tomadas
+| Tema | Decisión | Motivo |
+|---|---|---|
+| Estructura | Un repositorio con `backend/` y `frontend/` | Un solo `git push` despliega todo |
+| Versión actual | Etiqueta `v1-node` en git y se conserva | Sirve de referencia y de vuelta atrás |
+| Base de datos | SQLite en disco al empezar; PostgreSQL si crece | Mismo costo que hoy, sin servicio extra |
+| Transacciones | `ATOMIC_REQUESTS` y modo `IMMEDIATE` de SQLite | Evita descontar stock dos veces |
+| API | Django REST Framework + `drf-spectacular` | Genera los tipos de TypeScript solos |
+| Panel | React, TypeScript, Vite, TanStack Query, Tailwind, shadcn/ui, Recharts | Lo que ya dominas |
+| Web pública | Plantillas de Django | Rápida y visible en Google |
+| Entrega | Django sirve el panel ya compilado (WhiteNoise) | Un solo servicio en Render |
+| Tareas del servidor | Comandos `manage.py` (respaldo, restauración, importar) | Sin colas ni servicios extra |
+
+## Qué se conserva de la versión actual
+- Las 4 pruebas de `test/sistema.test.js`: se reescriben en pytest con los mismos casos y deben dar los mismos números.
+- Las reglas de `public/calculo.js`: fracción, mínimo, tolerancia y tarifas especiales que cruzan medianoche.
+- El diseño de `public/web.css` y `public/panel.css`.
+- Los textos de `lib/config-inicial.js`.
+- La lista de rutas de `lib/api.js` como contrato de la API.
+
+## Etapas
+Cada etapa termina con algo que se puede probar y con su propio commit.
+Tamaño: S = una sesión corta, M = una sesión larga, L = varias sesiones.
+
+### Etapa 0: Preparación (S)
+- Etiquetar la versión actual (`v1-node`) y mover el código a `legacy/`.
+- Escribir el contrato de la API actual: cada ruta con su cuerpo y su respuesta.
+- Guardar una copia de la base de datos real como dato de prueba para la etapa 6.
+- **Listo cuando:** el contrato está en `docs/api.md` y `npm test` sigue pasando en `legacy/`.
+
+### Etapa 1: Base de Django (M)
+- Proyecto en `backend/`, con Python 3.12 o más nuevo y entorno virtual.
+- Configuración por variables de entorno: `DATA_DIR`, `CODIGO_INSTALACION`, `TZ=America/La_Paz`, `SECRET_KEY`.
+- Modelos: `Config` (JSON por sección), `Producto`, `Movimiento`, `Cuenta`, `Cobro`, `Reserva` y usuario con rol (`admin` o `cajero`).
+- Inicio de sesión por cookie, creación de la primera cuenta con el código de instalación y freno de intentos (`django-axes` o propio).
+- **Listo cuando:** se puede crear el administrador, entrar y salir desde `curl`, y hay pruebas de permisos.
+
+### Etapa 2: Reglas de cobro (M), la etapa más importante
+- Funciones puras en `backend/oasis/cobro.py`: `minutos_cobrados`, `importe_tiempo`, `precio_vigente`.
+- Servicios: abrir, pausar, mover, agregar y quitar productos, cobrar y anular, todo dentro de transacciones.
+- Inventario: cada venta o consumo descuenta stock y deja un `Movimiento`; una venta que falla a medias no descuenta nada.
+- **Listo cuando:** pytest reproduce todos los casos de la versión actual, incluida la venta fallida a medias y la tarifa que cruza medianoche.
+
+### Etapa 3: API completa (L)
+- Las ~30 rutas del contrato, con serializadores y permisos por rol.
+- Validación de cada sección de configuración (la lógica de `lib/validar-config.js`).
+- Fotos por `multipart/form-data`, verificadas con Pillow (tipo real, tamaño, nombre aleatorio).
+- Reportes de caja: el cajero solo ve hoy y no ve costos ni ganancia.
+- Respaldo descargable y comando `manage.py restaurar`.
+- **Listo cuando:** el esquema OpenAPI se genera sin errores y las pruebas de la etapa 1 y 2 pasan por HTTP.
+
+### Etapa 4: Web pública con plantillas (M)
+- La misma portada, servicios, galería, calendario, preguntas, horarios y mapa, leyendo la configuración.
+- Animaciones de aparición con el mismo script pequeño; sin React aquí.
+- **Listo cuando:** se ve igual que hoy en 1440 y 390 píxeles, y la portada ya llega con el texto en el HTML.
+
+### Etapa 5: Panel en React y TypeScript (L)
+Orden de pantallas, de la más usada a la menos usada:
+1. Entrar y crear primera cuenta.
+2. Billar y Piscina (cronómetros con la hora del servidor, cobro, productos).
+3. Ventas e Inventario.
+4. Reservas.
+5. Caja y reportes (gráficos con Recharts).
+6. Configuración, Página web y Usuarios (formularios con borrador y "Guardar cambios").
+
+Reglas: tipos generados desde OpenAPI, nada de `any`, un solo cliente de API, errores del servidor mostrados al usuario.
+- **Listo cuando:** se hace el recorrido completo (abrir mesa, agregar bebida, cobrar, reservar, ver caja) solo desde el navegador.
+
+### Etapa 6: Pasar los datos reales (S)
+- Comando `manage.py importar_legacy ruta/oasis.db` que lee la base y las fotos de la versión actual.
+- Se compara: cantidad de filas, total cobrado por día y stock de cada producto.
+- **Listo cuando:** los totales de caja de los últimos días coinciden al centavo.
+
+### Etapa 7: Publicación (M)
+- `render.yaml` nuevo: compilar el panel, `collectstatic`, `gunicorn`, disco en `/var/data`, comprobación de salud.
+- Pasar primero a una demostración, luego a producción, y recién entonces conectar el dominio de Cloudflare.
+- Respaldo semanal descargado y guardado fuera de Render.
+- **Listo cuando:** el dueño usa una jornada completa en paralelo con su método actual sin diferencias.
+
+### Etapa 8: Cierre (S)
+- Pruebas de punta a punta con Playwright de los 3 recorridos principales.
+- Cabeceras de seguridad y registro de errores.
+- Retirar `legacy/` solo después de dos semanas sin problemas.
+
+## Riesgos y cómo se cubren
+| Riesgo | Cobertura |
+|---|---|
+| Un cálculo de cobro cambia sin querer | Etapa 2 con los mismos casos de prueba que hoy |
+| Se pierden datos al migrar | Etapa 6 compara totales; la versión actual sigue disponible |
+| Dos cajeros descuentan el mismo stock | Transacciones inmediatas y pruebas con dos peticiones a la vez |
+| El panel queda lento en la computadora del local | Medir en la etapa 5; la computadora solo abre el navegador |
+| Se alarga y el dueño se queda sin sistema | La versión actual sigue funcionando todo el tiempo |
+
+## Qué queda fuera de esta migración
+Nuevas funciones (impresión de tickets, reportes por correo, pago por QR). Se agregan
+después, sobre la base nueva.
