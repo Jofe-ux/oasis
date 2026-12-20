@@ -13,5 +13,3 @@ if ! command -v npm >/dev/null 2>&1; then
 fi
 (cd frontend && npm ci && npm run build)
 
-cd backend
-python manage.py check --deploy --fail-level ERROR || true
