@@ -54,10 +54,10 @@ test('lo que el dueño cambia en "Página web" se ve en la web pública', async 
   const web = await page.context().newPage();
   await web.goto('/');
   await expect(web.getByRole('heading', { level: 1 })).toHaveText('Diversión para toda la familia');
-  await expect(web.getByRole('link', { name: '72812705' })).toHaveAttribute('href', 'tel:72812705');
+  await expect(web.locator('#visitanos').getByRole('link', { name: '72812705' })).toHaveAttribute('href', 'tel:72812705');
   await web.getByText('¿Hay parqueo?').click();
   await expect(web.getByText('Sí, frente al local.')).toBeVisible();
-  await expect(web.getByRole('link', { name: 'Preguntas' })).toBeVisible();
+  await expect(web.locator('.barra nav').getByRole('link', { name: 'Preguntas' })).toBeVisible();
 });
 
 test('cerrar sesión impide seguir usando el panel', async ({ page }) => {

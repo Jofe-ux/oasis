@@ -68,7 +68,7 @@ def test_horarios_ocultos_si_no_se_publican(cliente):
     Config.guardar(config)
     html = pagina(cliente)
     assert 'id="horarios"' in html and 'Lunes</td><td>Cerrado' in html and 'Martes</td><td>10:00 a 23:00' in html
-    assert html.count('class="hoy"') == 1
+    assert html.count('class="hoy"') == 2     # el de la sección Visítanos y el del pie de página
 
 
 def test_el_calendario_recibe_las_fechas_ocupadas_futuras(cliente):
@@ -120,3 +120,23 @@ def test_la_pagina_publica_no_tiene_scripts_en_linea(cliente):
     for etiqueta in re.findall(r'<script\b[^>]*>', html):
         assert 'src="/web.js"' in etiqueta or 'type="application/json"' in etiqueta, etiqueta
     assert ' onclick=' not in html and 'javascript:' not in html
+
+
+def test_el_pie_muestra_contacto_y_solo_las_redes_configuradas(cliente):
+    config = Config.obtener()
+    config['negocio'].update(telefono='728 12705', direccion='Av. Ganadera', mapa='https://maps.app.goo.gl/x', facebook='https://facebook.com/oasis',
+                             instagram='', tiktok='https://tiktok.com/@oasis')
+    Config.guardar(config)
+    html = pagina(cliente)
+    pie = html[html.index('<footer>'):html.index('</footer>')]
+    assert 'tel:72812705' in pie and 'Av. Ganadera' in pie and 'https://maps.app.goo.gl/x' in pie and 'Explora' in pie
+    assert 'aria-label="Facebook"' in pie and 'aria-label="TikTok"' in pie and 'aria-label="Instagram"' not in pie
+    assert 'aria-label="WhatsApp"' in pie and 'Ingreso del personal' in pie
+
+
+def test_el_boton_flotante_usa_el_logo_y_no_dice_whatsapp(cliente):
+    html = pagina(cliente)
+    flotante = html[html.index('class="flotante"'):]
+    flotante = flotante[:flotante.index('</a>')]
+    assert '#i-whatsapp' in flotante and 'aria-label="Escribir por WhatsApp"' in flotante
+    assert '>WhatsApp<' not in flotante

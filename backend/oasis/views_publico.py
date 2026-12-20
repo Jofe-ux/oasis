@@ -35,7 +35,7 @@ def precios(c, tipo):
 
 
 def enlaces_sociales(n):
-    return [(nombre, n[clave]) for nombre, clave in (('Facebook', 'facebook'), ('Instagram', 'instagram'), ('TikTok', 'tiktok')) if n[clave]]
+    return [(nombre, n[clave], clave) for nombre, clave in (('Facebook', 'facebook'), ('Instagram', 'instagram'), ('TikTok', 'tiktok')) if n[clave]]
 
 
 @require_GET
