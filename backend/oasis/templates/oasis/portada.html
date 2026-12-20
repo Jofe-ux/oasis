@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" style="--principal:{{ a.principal }};--acento:{{ a.acento }};--oscuro:{{ a.oscuro }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ n.nombre }}: {{ n.eslogan }}</title>
+<meta name="description" content="{{ n.descripcion }}">
+<meta property="og:title" content="{{ n.nombre }}: {{ n.eslogan }}">
+<meta property="og:description" content="{{ n.descripcion }}">
+{% if a.portada %}<meta property="og:image" content="{{ a.portada }}">{% endif %}
+<link rel="icon" href="/img/icono.png" type="image/png">
+<link rel="stylesheet" href="/web.css">
+</head>
+<body>
+<header class="barra" id="barra">
+  <div class="wrap">
+    <a class="marca" href="#inicio">{% if a.logo %}<img id="logo" src="{{ a.logo }}" alt="">{% endif %}<span>{{ n.nombre }}</span></a>
+    <button class="menu-boton" id="menu-boton" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav id="menu" aria-label="Principal">
+      <a href="#nosotros">Nosotros</a>
+      <a href="#servicios">Servicios</a>
+      {% if galeria %}<a href="#galeria">Galería</a>{% endif %}
+      <a href="#reservas">Reservas</a>
+      {% if preguntas %}<a href="#preguntas">Preguntas</a>{% endif %}
+      <a href="#visitanos">Visítanos</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="portada" id="inicio">
+    <div class="portada-foto" id="portada-foto"{% if a.portada %} style="background-image:url('{{ a.portada }}')"{% endif %}></div>
+    <div class="wrap portada-texto">
+      <p class="estado" id="abierto" hidden></p>
+      <h1>{{ n.eslogan }}</h1>
+      <p class="entrada">{{ n.descripcion }}</p>
+      <p class="acciones">
+        {% if n.whatsapp %}<a class="btn" href="https://wa.me/{{ n.whatsapp }}?text=Hola%2C%20quiero%20hacer%20una%20reserva." target="_blank" rel="noopener">Reservar por WhatsApp</a>{% endif %}
+        <a class="btn claro" href="#servicios">Ver servicios</a>
+      </p>
+    </div>
+    <svg class="ola" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C240 100 480 0 720 30s480 70 720 10v50H0z"/></svg>
+  </section>
+
+  <section id="nosotros">
+    <div class="wrap dos">
+      <div class="aparece izq">
+        <p class="rotulo">Nosotros</p>
+        <h2>{{ nosotros.titulo }}</h2>
+        <p class="parrafos">{{ nosotros.texto }}</p>
+      </div>
+      {% if a.fotoNosotros %}<div class="marco aparece der"><img src="{{ a.fotoNosotros }}" alt="El local" loading="lazy"></div>{% endif %}
+    </div>
+  </section>
+
+  <section id="servicios" class="arena">
+    <div class="wrap">
+      <p class="rotulo aparece">Servicios</p>
+      <h2 class="aparece">Elige cómo pasarla</h2>
+      <div class="servicios">
+        {% for s in servicios %}
+        <article class="servicio aparece" style="--espera:{{ s.espera }}s">
+          <div class="foto">{% if s.foto %}<img src="{{ s.foto }}" alt="{{ s.titulo }}" loading="lazy">{% endif %}{% if s.lugar %}<span>{{ s.lugar }}</span>{% endif %}</div>
+          <div class="cuerpo"><h3>{{ s.titulo }}</h3><p>{{ s.texto }}</p>
+            {% if s.precios %}<div class="precio">{% for etiqueta, valor in s.precios %}<div><span>{{ etiqueta }}</span><strong>{{ valor }}</strong></div>{% endfor %}</div>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if galeria %}
+  <section id="galeria">
+    <div class="wrap">
+      <p class="rotulo aparece">Galería</p>
+      <h2 class="aparece">Así se ve el local</h2>
+      <div class="galeria" id="lista-galeria">
+        {% for foto in galeria %}<button class="aparece" aria-label="Ampliar foto {{ forloop.counter }}"><img src="{{ foto }}" alt="Foto {{ forloop.counter }} de {{ n.nombre }}" loading="lazy"></button>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="reservas" class="oscuro">
+    <div class="wrap dos">
+      <div class="aparece izq">
+        <p class="rotulo">Reservas</p>
+        <h2>Mira qué días están libres</h2>
+        <p>Toca un día libre y se abre WhatsApp con tu consulta lista para enviar.</p>
+        <p class="leyenda"><span class="punto libre"></span>Libre <span class="punto ocupado"></span>Reservado</p>
+      </div>
+      <div class="tarjeta-cal aparece der">
+        <div class="mes">
+          <button id="antes" aria-label="Mes anterior">‹</button>
+          <h3 id="mes" aria-live="polite"></h3>
+          <button id="despues" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="calendario" id="calendario"></div>
+      </div>
+    </div>
+  </section>
+
+  {% if preguntas %}
+  <section id="preguntas">
+    <div class="wrap estrecho">
+      <p class="rotulo aparece">Preguntas frecuentes</p>
+      <h2 class="aparece">Antes de venir</h2>
+      <div>{% for q in preguntas %}<details class="aparece" name="faq"><summary>{{ q.p }}</summary><p>{{ q.r }}</p></details>{% endfor %}</div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="visitanos" class="arena">
+    <div class="wrap dos">
+      <div class="aparece izq">
+        <p class="rotulo">Visítanos</p>
+        <h2>{{ n.direccion }}</h2>
+        {% if n.telefono %}<p>Teléfono: <a href="tel:{{ telefono_enlace }}">{{ n.telefono }}</a></p>{% endif %}
+        {% if horarios %}<table id="horarios">{% for h in horarios %}<tr{% if h.hoy %} class="hoy"{% endif %}><td>{{ h.dia }}</td><td>{% if h.abierto %}{{ h.de }} a {{ h.a }}{% else %}Cerrado{% endif %}</td></tr>{% endfor %}</table>{% endif %}
+        <p class="acciones">
+          {% if n.mapa %}<a class="btn" href="{{ n.mapa }}" target="_blank" rel="noopener">Cómo llegar</a>{% endif %}
+          {% if n.whatsapp %}<a class="btn borde" href="https://wa.me/{{ n.whatsapp }}?text=Hola%2C%20tengo%20una%20consulta." target="_blank" rel="noopener">Escribir por WhatsApp</a>{% endif %}
+        </p>
+      </div>
+      {% if n.coordenadas %}<iframe class="mapa aparece der" title="Mapa de ubicación" loading="lazy" src="https://maps.google.com/maps?q={{ n.coordenadas|urlencode }}&amp;z=17&amp;output=embed"></iframe>{% endif %}
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© {{ anio }} {{ n.nombre }}</span>
+    <span>{% for nombre, enlace in redes %}<a href="{{ enlace }}" target="_blank" rel="noopener">{{ nombre }}</a>{% endfor %}</span>
+    <a href="/panel">Ingreso del personal</a>
+  </div>
+</footer>
+
+{% if n.whatsapp %}<a class="flotante" href="https://wa.me/{{ n.whatsapp }}?text=Hola%2C%20tengo%20una%20consulta." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>{% endif %}
+<dialog id="visor"><img alt="Foto ampliada"><form method="dialog"><button class="btn">Cerrar</button></form></dialog>
+
+{{ datos_js|json_script:"datos" }}
+<script src="/web.js"></script>
+</body>
+</html>

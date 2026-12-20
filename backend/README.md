@@ -1,7 +1,7 @@
 # Backend Django (migración en curso)
 
 Hecho: etapa 1 (modelos, usuarios con rol, acceso) y etapa 2 (reglas de cobro e inventario en
-`oasis/cobro.py` y `oasis/servicios.py`) y etapa 3 (las 29 rutas de la API en `oasis/views_api.py`) (ver `../MIGRACION.md`). El contrato está en `../docs/api.md`.
+`oasis/cobro.py` y `oasis/servicios.py`) y etapa 3 (las 29 rutas de la API en `oasis/views_api.py`) y etapa 4 (web pública en `oasis/views_publico.py`) (ver `../MIGRACION.md`). El contrato está en `../docs/api.md`.
 
 ## Preparar
     cd backend
@@ -10,7 +10,7 @@ Hecho: etapa 1 (modelos, usuarios con rol, acceso) y etapa 2 (reglas de cobro e 
     .venv\Scripts\python manage.py migrate
 
 ## Ejecutar y probar
-    .venv\Scripts\python manage.py runserver 8100
+    .venv\Scripts\python manage.py runserver 8100   # abre http://127.0.0.1:8100
     .venv\Scripts\python -m pytest
 
 ## Variables de entorno

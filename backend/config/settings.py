@@ -38,6 +38,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -97,6 +98,16 @@ REST_FRAMEWORK = {
 
 AUTH_PASSWORD_VALIDATORS = []   # la regla (8 a 100 caracteres) está en oasis.validaciones
 STATIC_URL = '/static/'
+# Archivos de la web pública (hoja de estilos, script, imágenes): se sirven desde la raíz del sitio.
+WHITENOISE_ROOT = BASE_DIR / 'publico'
+WHITENOISE_AUTOREFRESH = DEBUG
+WHITENOISE_MAX_AGE = 300
+
+TEMPLATES = [{
+    'BACKEND': 'django.template.backends.django.DjangoTemplates',
+    'APP_DIRS': True,
+    'OPTIONS': {'context_processors': []},
+}]
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 7_000_000   # una foto de 4 MB viaja como ~5,4 MB en base64
 

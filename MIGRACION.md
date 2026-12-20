@@ -67,10 +67,15 @@ Tamaño: S = una sesión corta, M = una sesión larga, L = varias sesiones.
   - El respaldo nuevo es de formato 2; el de la versión Node se importa en la etapa 6 (`importar_legacy`).
   - Esta etapa corrigió un fallo que habían dejado las pruebas de la etapa 2: cobrar con la hora que vio el cliente (`hasta`) daba error 500 en Django 6.
 
-### Etapa 4: Web pública con plantillas (M)
+### Etapa 4: Web pública con plantillas (M) — HECHA
 - La misma portada, servicios, galería, calendario, preguntas, horarios y mapa, leyendo la configuración.
 - Animaciones de aparición con el mismo script pequeño; sin React aquí.
-- **Listo cuando:** se ve igual que hoy en 1440 y 390 píxeles, y la portada ya llega con el texto en el HTML.
+- **Listo cuando:** se ve igual que hoy en 1440 y 390 píxeles, y la portada ya llega con el texto en el HTML. Cumplido: 1.129 pruebas; revisada en el navegador a 1440 y 390 píxeles, sin desbordes ni errores en la consola.
+  - La portada la arma el servidor (`oasis/views_publico.py` y `oasis/templates/oasis/portada.html`): texto, precios, fotos, preguntas y horarios ya vienen en el HTML. El texto del dueño se escapa, así que no puede inyectar código.
+  - El script (`backend/publico/web.js`) quedó en lo que depende del navegador: calendario, «abierto ahora», menú, ampliar fotos y animaciones.
+  - Las hojas de estilo, el script y las imágenes se sirven desde la raíz con WhiteNoise (carpeta `backend/publico/`).
+  - Los enlaces `#seccion` ya funcionan solos, sin esperar al script.
+  - El enlace «Ingreso del personal» apunta a `/panel`, que en Django llega en la etapa 5.
 
 ### Etapa 5: Panel en React y TypeScript (L)
 Orden de pantallas, de la más usada a la menos usada:

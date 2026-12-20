@@ -1,0 +1,94 @@
+from datetime import timedelta
+
+import pytest
+from django.utils import timezone
+
+from oasis.models import Config, Reserva
+
+pytestmark = pytest.mark.django_db
+
+
+def pagina(cliente):
+    r = cliente.get('/')
+    assert r.status_code == 200 and r['Content-Type'].startswith('text/html')
+    return r.content.decode()
+
+
+def test_la_portada_llega_con_el_texto_ya_en_el_html(cliente):
+    html = pagina(cliente)
+    config = Config.obtener()
+    n = config['negocio']
+    for texto in (n['nombre'], n['eslogan'], n['direccion'], config['nosotros']['titulo'], config['servicios'][0]['titulo']):
+        assert texto in html
+    assert f'https://wa.me/{n["whatsapp"]}' in html and '--principal:' in html
+
+
+def test_los_precios_salen_de_la_configuracion(cliente):
+    config = Config.obtener()
+    config['billar']['mesas'] = [{'id': 1, 'nombre': 'A', 'precio': 20}, {'id': 2, 'nombre': 'B', 'precio': 25.5}]
+    config['piscina'].update(modo='persona', precio=10)
+    config['paquetes'] = [{'nombre': 'Súper paquete', 'precio': 1234, 'bloqueaPiscina': False}]
+    Config.guardar(config)
+    html = pagina(cliente)
+    assert 'Hora de mesa, desde' in html and 'Bs 20' in html and 'Hora por persona' in html and 'Súper paquete' in html and 'Bs 1234' in html
+    config['mostrarPrecios'] = False
+    Config.guardar(config)
+    assert 'Bs 20' not in pagina(cliente)
+
+
+def test_el_texto_del_dueno_no_puede_inyectar_html(cliente):
+    config = Config.obtener()
+    config['nosotros']['texto'] = '<script>alert(1)</script>'
+    config['preguntas'] = [{'p': '<img src=x onerror=alert(1)>', 'r': 'ok'}]
+    Config.guardar(config)
+    html = pagina(cliente)
+    assert '<script>alert(1)</script>' not in html and '<img src=x onerror' not in html
+    assert '&lt;script&gt;alert(1)&lt;/script&gt;' in html
+
+
+def test_secciones_vacias_desaparecen_con_su_enlace_del_menu(cliente):
+    config = Config.obtener()
+    config.update(galeria=[], preguntas=[])
+    Config.guardar(config)
+    html = pagina(cliente)
+    assert 'id="galeria"' not in html and 'href="#galeria"' not in html and 'id="preguntas"' not in html
+    config.update(galeria=['/img/fachada.jpg'], preguntas=[{'p': '¿Cuándo abren?', 'r': 'Todos los días.'}])
+    Config.guardar(config)
+    html = pagina(cliente)
+    assert 'id="galeria"' in html and '¿Cuándo abren?' in html
+
+
+def test_horarios_ocultos_si_no_se_publican(cliente):
+    config = Config.obtener()
+    config['horarios']['publicar'] = False
+    Config.guardar(config)
+    html = pagina(cliente)
+    assert 'id="horarios"' not in html and '"dias": null' in html
+    config['horarios'] = {'publicar': True, 'dias': [{'abierto': i != 1, 'de': '10:00', 'a': '23:00'} for i in range(7)]}
+    Config.guardar(config)
+    html = pagina(cliente)
+    assert 'id="horarios"' in html and 'Lunes</td><td>Cerrado' in html and 'Martes</td><td>10:00 a 23:00' in html
+    assert html.count('class="hoy"') == 1
+
+
+def test_el_calendario_recibe_las_fechas_ocupadas_futuras(cliente):
+    hoy = timezone.localdate()
+    Reserva.objects.create(fecha=hoy - timedelta(days=3), paquete='x', bloquea_piscina=False, cliente='Vieja', total=1)
+    Reserva.objects.create(fecha=hoy + timedelta(days=3), paquete='x', bloquea_piscina=False, cliente='Futura', total=1)
+    html = pagina(cliente)
+    assert (hoy + timedelta(days=3)).isoformat() in html and (hoy - timedelta(days=3)).isoformat() not in html
+    assert 'Futura' not in html     # nunca se publica el nombre del cliente
+
+
+def test_sin_whatsapp_no_hay_botones_de_whatsapp(cliente):
+    config = Config.obtener()
+    config['negocio']['whatsapp'] = ''
+    Config.guardar(config)
+    assert 'wa.me' not in pagina(cliente)
+
+
+def test_estaticos_se_sirven_desde_la_raiz(cliente):
+    for ruta, tipo in (('/web.css', 'text/css'), ('/web.js', 'javascript'), ('/img/logo.png', 'image/png'), ('/img/fachada.jpg', 'image/jpeg')):
+        r = cliente.get(ruta)
+        assert r.status_code == 200 and tipo in r['Content-Type'], ruta
+    assert cliente.get('/img/../db.sqlite3').status_code == 404
