@@ -1,0 +1,13 @@
+{
+  "name": "oasis-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ver": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

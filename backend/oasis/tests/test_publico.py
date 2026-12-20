@@ -103,3 +103,20 @@ def test_el_panel_se_sirve_en_panel_y_avisa_si_falta_compilarlo(cliente, setting
     for ruta in ('/panel', '/panel/'):
         r = cliente.get(ruta)
         assert r.status_code == 200 and b'id="raiz"' in b''.join(r.streaming_content) and r['Cache-Control'] == 'no-cache'
+
+
+@pytest.mark.parametrize('ruta', ['/', '/api/publico', '/panel'])
+def test_cabeceras_de_seguridad(cliente, ruta):
+    r = cliente.get(ruta)
+    csp = r['Content-Security-Policy']
+    assert "default-src 'self'" in csp and "script-src 'self'" in csp and "frame-ancestors 'none'" in csp and "object-src 'none'" in csp
+    assert "script-src 'self' " not in csp and 'unsafe-eval' not in csp      # nada de scripts en línea
+    assert r['X-Content-Type-Options'] == 'nosniff' and r['X-Frame-Options'] == 'DENY' and r['Referrer-Policy'] == 'same-origin'
+
+
+def test_la_pagina_publica_no_tiene_scripts_en_linea(cliente):
+    import re
+    html = pagina(cliente)
+    for etiqueta in re.findall(r'<script\b[^>]*>', html):
+        assert 'src="/web.js"' in etiqueta or 'type="application/json"' in etiqueta, etiqueta
+    assert ' onclick=' not in html and 'javascript:' not in html

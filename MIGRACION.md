@@ -111,12 +111,14 @@ Reglas: tipos generados desde OpenAPI, nada de `any`, un solo cliente de API, er
   - Hecho: `render.yaml` (Python, un proceso, disco en `/var/data`), `build.sh` (instala dependencias y compila el panel; descarga Node si el servidor no lo trae) y ajustes de hosts y CSRF para Render.
   - Falta, y depende de ti: crear el servicio desde Render (Blueprint) con tu cuenta, revisar el primer despliegue y recién después conectar el dominio. El script `build.sh` y el arranque no se pudieron probar en Linux desde aquí.
 
-### Etapa 8: Cierre (S) — PARCIAL
+### Etapa 8: Cierre (S) — HECHA
 - Pruebas de punta a punta con Playwright de los 3 recorridos principales.
 - Cabeceras de seguridad y registro de errores.
 - Retirar `legacy/` solo después de dos semanas sin problemas.
   - Decisión del dueño: el código de Node ya se quitó del repositorio (no hubo carpeta `legacy/`). Sigue en la etiqueta `v1-node` de Git, y se puede ver con `git show v1-node:server.js` o recuperar con `git checkout v1-node`.
-  - Pendiente: pruebas de punta a punta con Playwright y las cabeceras de seguridad.
+  - Hecho: 7 pruebas de punta a punta con Playwright (`e2e/`): primer día del dueño, cajero con sus restricciones, y reserva más edición de la web pública. Corren contra una base temporal. Encontraron un fallo real: «Salir» no volvía a la pantalla de entrada. Está corregido.
+  - Hecho: cabeceras de seguridad (política CSP sin scripts en línea, `X-Frame-Options`, `nosniff`, `Referrer-Policy`) con pruebas. Cada recorrido falla si el navegador registra una violación de la política.
+  - Sin hacer a propósito: HSTS y la redirección forzada a HTTPS, hasta tener el dominio definitivo.
 
 ## Riesgos y cómo se cubren
 | Riesgo | Cobertura |

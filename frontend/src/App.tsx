@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { cuandoSePierdeLaSesion } from './api/cliente';
-import { claves, useSesion } from './api/consultas';
+import { reiniciarSesion, useSesion } from './api/consultas';
 import { Entrar } from './pantallas/Entrar';
 import { Panel } from './pantallas/Panel';
 
@@ -11,10 +11,7 @@ export function App() {
 
   // Si el servidor dice que la sesión se cerró (venció o cambiaron la contraseña), vuelve a la pantalla de entrada.
   useEffect(() => {
-    cuandoSePierdeLaSesion(() => {
-      cliente.clear();
-      void cliente.invalidateQueries({ queryKey: claves.yo });
-    });
+    cuandoSePierdeLaSesion(() => { void reiniciarSesion(cliente); });
   }, [cliente]);
 
   if (sesion.isPending) return <p className="cargando">Cargando…</p>;

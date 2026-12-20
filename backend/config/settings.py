@@ -2,6 +2,8 @@
 import os
 from pathlib import Path
 
+from django.utils.csp import CSP
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -45,6 +47,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -109,6 +112,24 @@ PASSWORD_HASHERS = [
 ]
 AUTH_PASSWORD_VALIDATORS = []   # la regla (8 a 100 caracteres) está en oasis.validaciones
 STATIC_URL = '/static/'
+
+# Cabeceras de seguridad. La política solo deja cargar código y datos del propio sitio; lo único externo
+# es el mapa de Google de la web pública. Los estilos en línea son necesarios (colores del negocio, gráficos).
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:'],
+    'connect-src': [CSP.SELF],
+    'frame-src': ['https://maps.google.com', 'https://www.google.com'],
+    'frame-ancestors': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF],
+    'object-src': [CSP.NONE],
+}
+SECURE_REFERRER_POLICY = 'same-origin'
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
 # Archivos de la web pública (hoja de estilos, script, imágenes): se sirven desde la raíz del sitio.
 WHITENOISE_ROOT = BASE_DIR / 'publico'
 WHITENOISE_AUTOREFRESH = DEBUG

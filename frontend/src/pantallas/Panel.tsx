@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import type { Estado, Usuario } from '../api/modelos';
 import { api } from '../api/cliente';
-import { claves, useEstado } from '../api/consultas';
+import { reiniciarSesion, useEstado } from '../api/consultas';
 import { useAhora } from '../util/dia';
 import { Billar } from './Billar';
 import { Configuracion } from './Configuracion';
@@ -34,8 +34,7 @@ export function Panel({ usuario }: { usuario: Usuario }) {
 
   const salir = async () => {
     await api.salir().catch(() => undefined);
-    cliente.clear();
-    await cliente.invalidateQueries({ queryKey: claves.yo });
+    await reiniciarSesion(cliente);
   };
 
   let contenido: ReactNode;

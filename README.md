@@ -21,6 +21,7 @@ Los datos quedan en `backend/datos/` (no se suben a Git). Para cambiar la carpet
 ```powershell
 cd backend; .venv\Scripts\python -m pytest
 cd ..\frontend; npm test
+cd ..\e2e; npm install; npm test      # recorridos completos en un navegador real
 ```
 
 ## Traer los datos de la versión anterior (Node)

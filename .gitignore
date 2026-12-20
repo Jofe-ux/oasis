@@ -13,3 +13,5 @@ backend/test_oasis.db*
 backend/publico/panel/
 backend/esquema.yml
 frontend/*.tsbuildinfo
+e2e/test-results/
+e2e/playwright-report/

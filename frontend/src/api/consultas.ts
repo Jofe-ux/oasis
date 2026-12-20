@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useAvisos } from '../componentes/Avisos';
 import { api, ErrorApi } from './cliente';
@@ -10,6 +10,12 @@ export const claves = {
   movimientos: ['movimientos'] as const,
   usuarios: ['usuarios'] as const,
 };
+
+/** Olvida todos los datos de la sesión que termina y vuelve a preguntar quién está dentro (nadie: aparece la pantalla de entrada). */
+export async function reiniciarSesion(cliente: QueryClient): Promise<void> {
+  cliente.removeQueries({ predicate: q => q.queryKey[0] !== claves.yo[0] });
+  await cliente.refetchQueries({ queryKey: claves.yo });
+}
 
 export const useSesion = () => useQuery({ queryKey: claves.yo, queryFn: api.yo, staleTime: Infinity, retry: false });
 
