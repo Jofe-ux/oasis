@@ -118,7 +118,7 @@ def test_la_pagina_publica_no_tiene_scripts_en_linea(cliente):
     import re
     html = pagina(cliente)
     for etiqueta in re.findall(r'<script\b[^>]*>', html):
-        assert 'src="/web.js"' in etiqueta or 'type="application/json"' in etiqueta, etiqueta
+        assert 'src="/web.js?v=' in etiqueta or 'type="application/json"' in etiqueta, etiqueta
     assert ' onclick=' not in html and 'javascript:' not in html
 
 
