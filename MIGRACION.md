@@ -45,11 +45,15 @@ Tamaño: S = una sesión corta, M = una sesión larga, L = varias sesiones.
 - Inicio de sesión por cookie, creación de la primera cuenta con el código de instalación y freno de intentos (`django-axes` o propio).
 - **Listo cuando:** se puede crear el administrador, entrar y salir desde `curl`, y hay pruebas de permisos. Cumplido: 25 pruebas en `backend/` y recorrido con `curl` verificado. Detalles en `backend/README.md`.
 
-### Etapa 2: Reglas de cobro (M), la etapa más importante
+### Etapa 2: Reglas de cobro (M), la etapa más importante — HECHA
 - Funciones puras en `backend/oasis/cobro.py`: `minutos_cobrados`, `importe_tiempo`, `precio_vigente`.
 - Servicios: abrir, pausar, mover, agregar y quitar productos, cobrar y anular, todo dentro de transacciones.
 - Inventario: cada venta o consumo descuenta stock y deja un `Movimiento`; una venta que falla a medias no descuenta nada.
-- **Listo cuando:** pytest reproduce todos los casos de la versión actual, incluida la venta fallida a medias y la tarifa que cruza medianoche.
+- **Listo cuando:** pytest reproduce todos los casos de la versión actual, incluida la venta fallida a medias y la tarifa que cruza medianoche. Cumplido: 1.047 pruebas en `backend/`.
+  - 1.000 de ellas comparan Python con la versión en Node (`scripts/casos-cobro.js` genera los casos).
+  - **Diferencia conocida:** en 3 de 600 casos Python cobra 1 centavo más. Son importes que caen justo en medio centavo (por ejemplo 34,965): Node usa decimales binarios y bajaba el centavo; Python usa `Decimal` y sube, que es lo correcto.
+  - Las pruebas con dos cajeros a la vez fallan si se quita el modo `IMMEDIATE` de SQLite, así que sí detectan el problema.
+  - Las funciones están en `backend/oasis/cobro.py` y `backend/oasis/servicios.py`.
 
 ### Etapa 3: API completa (L)
 - Las ~30 rutas del contrato, con serializadores y permisos por rol.

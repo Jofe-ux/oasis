@@ -65,6 +65,8 @@ DATABASES = {
             'init_command': 'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;',
             'timeout': 10,
         },
+        # Archivo y no memoria: las pruebas de concurrencia necesitan conexiones que compartan el candado real.
+        'TEST': {'NAME': BASE_DIR / 'test_oasis.db'},
     }
 }
 

@@ -1,7 +1,7 @@
 # Backend Django (migración en curso)
 
-Etapa 1 hecha: modelos, usuarios con rol, entrar/salir y primera cuenta. El resto de la
-API llega en las etapas 2 y 3 (ver `../MIGRACION.md`). El contrato está en `../docs/api.md`.
+Hecho: etapa 1 (modelos, usuarios con rol, acceso) y etapa 2 (reglas de cobro e inventario en
+`oasis/cobro.py` y `oasis/servicios.py`). La API de esas operaciones llega en la etapa 3 (ver `../MIGRACION.md`). El contrato está en `../docs/api.md`.
 
 ## Preparar
     cd backend
@@ -28,3 +28,7 @@ API llega en las etapas 2 y 3 (ver `../MIGRACION.md`). El contrato está en `../
 - Las peticiones con sesión iniciada deben llevar el encabezado `X-CSRFToken` (el valor de la
   cookie `csrftoken`, que entrega `GET /api/yo`). Entrar y crear la primera cuenta no lo piden.
 - Solo se acepta JSON; cualquier otro formato responde 415.
+
+## Casos de referencia del cobro
+`oasis/tests/casos_cobro.json` lo genera la versión en Node: `node scripts/casos-cobro.js`
+(desde la raíz). No lo edites a mano.

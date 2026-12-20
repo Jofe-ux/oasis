@@ -1,3 +1,4 @@
+import math
 import re
 
 from .errores import ErrorApi
@@ -22,3 +23,19 @@ def clave_valida(clave):
     if not isinstance(clave, str) or not 8 <= len(clave) <= 100:
         raise ErrorApi('La contraseña debe tener al menos 8 caracteres.')
     return clave
+
+
+def entero(valor, minimo, maximo, nombre):
+    """Número entero entre dos límites. Acepta "3" y 3.0, como la versión en Node."""
+    try:
+        if isinstance(valor, bool):
+            raise ValueError
+        n = float(valor)
+        if not math.isfinite(n):
+            raise ValueError
+    except (TypeError, ValueError):
+        n = None
+    n = None if n is None else math.floor(n + 0.5)
+    if n is None or not minimo <= n <= maximo:
+        raise ErrorApi(f'{nombre}: escribe un número entre {minimo} y {maximo}.')
+    return n
