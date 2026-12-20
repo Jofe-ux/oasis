@@ -38,6 +38,11 @@ def enlaces_sociales(n):
     return [(nombre, n[clave], clave) for nombre, clave in (('Facebook', 'facebook'), ('Instagram', 'instagram'), ('TikTok', 'tiktok')) if n[clave]]
 
 
+def version_recursos() -> str:
+    """Cambia cuando se edita el CSS o el JS, para que el navegador no use una copia vieja."""
+    return str(int(max((settings.BASE_DIR / 'publico' / n).stat().st_mtime for n in ('web.css', 'web.js'))))
+
+
 @require_GET
 def portada(request):
     c = Config.obtener()
@@ -49,7 +54,7 @@ def portada(request):
     servicios = [{**s, 'precios': precios(c, s['precio']), 'espera': f'{i % 3 * .12:.2f}'} for i, s in enumerate(c['servicios'])]
     contexto = {
         'n': n, 'a': c['apariencia'], 'nosotros': c['nosotros'], 'servicios': servicios, 'galeria': c['galeria'],
-        'preguntas': c['preguntas'], 'horarios': horarios, 'redes': enlaces_sociales(n), 'anio': hoy.year,
+        'preguntas': c['preguntas'], 'horarios': horarios, 'redes': enlaces_sociales(n), 'anio': hoy.year, 'version': version_recursos(),
         'telefono_enlace': n['telefono'].replace(' ', ''),
         # Lo que el script del navegador necesita para el calendario y "abierto ahora".
         'datos_js': {'hoy': hoy.isoformat(), 'ocupadas': ocupadas, 'whatsapp': n['whatsapp'],

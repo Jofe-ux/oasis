@@ -9,7 +9,7 @@
 <meta property="og:description" content="{{ n.descripcion }}">
 {% if a.portada %}<meta property="og:image" content="{{ a.portada }}">{% endif %}
 <link rel="icon" href="/img/icono.png" type="image/png">
-<link rel="stylesheet" href="/web.css">
+<link rel="stylesheet" href="/web.css?v={{ version }}">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -189,6 +189,6 @@
 <dialog id="visor"><img alt="Foto ampliada"><form method="dialog"><button class="btn">Cerrar</button></form></dialog>
 
 {{ datos_js|json_script:"datos" }}
-<script src="/web.js"></script>
+<script src="/web.js?v={{ version }}"></script>
 </body>
 </html>
