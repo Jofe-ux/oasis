@@ -5,3 +5,7 @@ node_modules/
 *.respaldo.json
 *.log
 datos-prueba/
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

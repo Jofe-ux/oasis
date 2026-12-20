@@ -38,12 +38,12 @@ Tamaño: S = una sesión corta, M = una sesión larga, L = varias sesiones.
 - Datos de prueba inventados: `node scripts/generar-datos-prueba.js` crea `datos-prueba/` y `esperado.json` con los totales que debe reproducir el importador de la etapa 6. No se usa la base real para no publicar información del negocio.
 - **Listo cuando:** `docs/api.md` cubre todas las rutas y `npm test` sigue pasando. Cumplido.
 
-### Etapa 1: Base de Django (M)
+### Etapa 1: Base de Django (M) — HECHA
 - Proyecto en `backend/`, con Python 3.12 o más nuevo y entorno virtual.
 - Configuración por variables de entorno: `DATA_DIR`, `CODIGO_INSTALACION`, `TZ=America/La_Paz`, `SECRET_KEY`.
 - Modelos: `Config` (JSON por sección), `Producto`, `Movimiento`, `Cuenta`, `Cobro`, `Reserva` y usuario con rol (`admin` o `cajero`).
 - Inicio de sesión por cookie, creación de la primera cuenta con el código de instalación y freno de intentos (`django-axes` o propio).
-- **Listo cuando:** se puede crear el administrador, entrar y salir desde `curl`, y hay pruebas de permisos.
+- **Listo cuando:** se puede crear el administrador, entrar y salir desde `curl`, y hay pruebas de permisos. Cumplido: 25 pruebas en `backend/` y recorrido con `curl` verificado. Detalles en `backend/README.md`.
 
 ### Etapa 2: Reglas de cobro (M), la etapa más importante
 - Funciones puras en `backend/oasis/cobro.py`: `minutos_cobrados`, `importe_tiempo`, `precio_vigente`.
