@@ -2,7 +2,7 @@
 y debe dar los mismos resultados (ver tests/casos_cobro.json).
 
 Todo el dinero va en Decimal, redondeado a centavos hacia arriba en la mitad."""
-from datetime import datetime
+from datetime import datetime, timezone as dt_timezone
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.utils import timezone
@@ -61,4 +61,4 @@ def precio_vigente(base, especiales, momento):
 
 
 def a_datetime(milisegundos):
-    return datetime.fromtimestamp(milisegundos / 1000, tz=timezone.utc)
+    return datetime.fromtimestamp(milisegundos / 1000, tz=dt_timezone.utc)

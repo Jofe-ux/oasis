@@ -1,7 +1,7 @@
 # Backend Django (migración en curso)
 
 Hecho: etapa 1 (modelos, usuarios con rol, acceso) y etapa 2 (reglas de cobro e inventario en
-`oasis/cobro.py` y `oasis/servicios.py`). La API de esas operaciones llega en la etapa 3 (ver `../MIGRACION.md`). El contrato está en `../docs/api.md`.
+`oasis/cobro.py` y `oasis/servicios.py`) y etapa 3 (las 29 rutas de la API en `oasis/views_api.py`) (ver `../MIGRACION.md`). El contrato está en `../docs/api.md`.
 
 ## Preparar
     cd backend
@@ -32,3 +32,8 @@ Hecho: etapa 1 (modelos, usuarios con rol, acceso) y etapa 2 (reglas de cobro e 
 ## Casos de referencia del cobro
 `oasis/tests/casos_cobro.json` lo genera la versión en Node: `node scripts/casos-cobro.js`
 (desde la raíz). No lo edites a mano.
+
+## Respaldo y restauración
+- Descargar: botón del panel, o `GET /api/respaldo` (solo administrador).
+- Restaurar en una instalación vacía: `python manage.py restaurar archivo.respaldo.json`.
+- Esquema de la API: `python manage.py spectacular --file esquema.yml`.

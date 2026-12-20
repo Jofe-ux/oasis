@@ -55,13 +55,17 @@ Tamaño: S = una sesión corta, M = una sesión larga, L = varias sesiones.
   - Las pruebas con dos cajeros a la vez fallan si se quita el modo `IMMEDIATE` de SQLite, así que sí detectan el problema.
   - Las funciones están en `backend/oasis/cobro.py` y `backend/oasis/servicios.py`.
 
-### Etapa 3: API completa (L)
+### Etapa 3: API completa (L) — HECHA
 - Las ~30 rutas del contrato, con serializadores y permisos por rol.
 - Validación de cada sección de configuración (la lógica de `lib/validar-config.js`).
 - Fotos por `multipart/form-data`, verificadas con Pillow (tipo real, tamaño, nombre aleatorio).
 - Reportes de caja: el cajero solo ve hoy y no ve costos ni ganancia.
 - Respaldo descargable y comando `manage.py restaurar`.
-- **Listo cuando:** el esquema OpenAPI se genera sin errores y las pruebas de la etapa 1 y 2 pasan por HTTP.
+- **Listo cuando:** el esquema OpenAPI se genera sin errores y las pruebas de la etapa 1 y 2 pasan por HTTP. Cumplido: 1.121 pruebas, y el esquema se genera con `--validate --fail-on-warn` (`python manage.py spectacular --file esquema.yml`).
+  - Las 29 rutas de `docs/api.md` existen en el código, ni una más ni una menos (lo comprueba una prueba).
+  - **Cambio respecto al plan:** las fotos siguen viajando como base64 en JSON, igual que en el contrato, y no por `multipart`. Se mantuvo para no cambiar el contrato; Pillow reabre y vuelve a guardar cada imagen (quita la ubicación GPS de la cámara).
+  - El respaldo nuevo es de formato 2; el de la versión Node se importa en la etapa 6 (`importar_legacy`).
+  - Esta etapa corrigió un fallo que habían dejado las pruebas de la etapa 2: cobrar con la hora que vio el cliente (`hasta`) daba error 500 en Django 6.
 
 ### Etapa 4: Web pública con plantillas (M)
 - La misma portada, servicios, galería, calendario, preguntas, horarios y mapa, leyendo la configuración.

@@ -72,3 +72,9 @@ def test_mismo_resultado_que_la_version_en_node_tiempos(caso):
 def test_mismo_resultado_que_la_version_en_node_tarifas(caso):
     momento = datetime.fromisoformat(caso['momento'])
     assert precio_vigente(caso['base'], caso['especiales'], momento) == Decimal(str(caso['precio']))
+
+
+def test_a_datetime_convierte_milisegundos_a_un_instante_con_zona():
+    from oasis.cobro import a_datetime
+    momento = a_datetime(1_700_000_000_123)
+    assert momento.utcoffset().total_seconds() == 0 and int(momento.timestamp() * 1000) == 1_700_000_000_123

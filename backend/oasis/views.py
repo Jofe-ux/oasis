@@ -3,6 +3,7 @@ import hmac
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.middleware.csrf import get_token
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -10,6 +11,7 @@ from rest_framework.views import APIView
 from . import frenos, red, validaciones
 from .errores import ErrorApi
 from .models import Usuario
+from .serializadores import EntrarIn, PrimerUsuarioIn, SesionOut, Vacio, YoOut
 
 BACKEND = 'django.contrib.auth.backends.ModelBackend'
 
@@ -22,6 +24,7 @@ def abrir_sesion(request, usuario):
 class Yo(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=YoOut)
     def get(self, request):
         get_token(request._request)   # el panel necesita la cookie csrftoken para sus POST
         usuario = request.user if request.user.is_authenticated else None
@@ -35,6 +38,7 @@ class Yo(APIView):
 class PrimerUsuario(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=PrimerUsuarioIn, responses=SesionOut)
     def post(self, request):
         cuerpo = request.data
         # Fuera de la propia computadora hace falta el código secreto del servidor.
@@ -58,6 +62,7 @@ class PrimerUsuario(APIView):
 class Entrar(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=EntrarIn, responses=SesionOut)
     def post(self, request):
         nombre = validaciones.texto(request.data.get('usuario'), 30).lower()
         clave = str(request.data.get('clave') or '')[:100]
@@ -79,6 +84,7 @@ class Entrar(APIView):
 class Salir(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=None, responses={200: Vacio})
     def post(self, request):
         logout(request._request)
         return Response({})

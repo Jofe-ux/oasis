@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'rest_framework',
+    'drf_spectacular',
     'oasis',
 ]
 
@@ -90,7 +91,23 @@ REST_FRAMEWORK = {
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],   # otro formato responde 415
     'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
     'EXCEPTION_HANDLER': 'oasis.errores.manejador',
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'TEST_REQUEST_DEFAULT_FORMAT': 'json',
 }
 
 AUTH_PASSWORD_VALIDATORS = []   # la regla (8 a 100 caracteres) está en oasis.validaciones
 STATIC_URL = '/static/'
+
+DATA_UPLOAD_MAX_MEMORY_SIZE = 7_000_000   # una foto de 4 MB viaja como ~5,4 MB en base64
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API de Oasis',
+    'DESCRIPTION': 'Billar, piscina, ventas, inventario y reservas. Contrato en docs/api.md.',
+    'VERSION': '2.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+}
+
+# Fotos subidas desde el panel (dentro del disco de datos, junto a la base).
+FOTOS_DIR = DATA_DIR / 'fotos'
+FOTOS_DIR.mkdir(parents=True, exist_ok=True)

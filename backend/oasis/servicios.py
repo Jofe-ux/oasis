@@ -6,7 +6,7 @@ pueden cobrar la misma cuenta ni descontar el mismo stock a la vez.
 
 Dinero: Decimal. Las líneas de producto se guardan en JSON con el precio y el costo como
 texto ("8.00") para no perder centavos; la API los entrega como números."""
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
@@ -17,6 +17,7 @@ from .cobro import centavos, dec, importe_tiempo, precio_vigente, transcurrido_m
 from .errores import ErrorApi
 from .models import Cobro, Config, Cuenta, Movimiento, Producto, Reserva
 from .validaciones import entero, texto
+from .validar_config import numero
 
 CINCO_MINUTOS = timedelta(minutes=5)
 
@@ -208,3 +209,73 @@ def vender(usuario, items, metodo, ahora=None):
     total = centavos(sum((dec(i['precio']) * i['cantidad'] for i in lineas), Decimal(0)))
     detalle = ', '.join(f"{i['cantidad']} × {i['nombre']}" for i in lineas)
     return _registrar(usuario, 'Venta', detalle, total, metodo, ahora, items=lineas)
+
+
+@transaction.atomic
+def guardar_producto(usuario, datos, ahora=None):
+    """Crea un producto (con su stock inicial) o edita uno existente."""
+    nombre = texto(datos.get('nombre'), 60)
+    if not nombre:
+        raise ErrorApi('Escribe el nombre del producto.')
+    campos = {'nombre': nombre, 'categoria': texto(datos.get('categoria'), 30) or 'Otros',
+              'precio': centavos(numero(datos.get('precio'), 0, 100000, 'Precio')),
+              'costo': centavos(numero(datos.get('costo'), 0, 100000, 'Costo')),
+              'minimo': entero(datos.get('minimo'), 0, 100000, 'Stock mínimo'),
+              'activo': datos.get('activo') is not False}
+    if datos.get('id') is not None:
+        if not Producto.objects.filter(pk=datos['id']).update(**campos):
+            raise ErrorApi('Ese producto no existe.')
+        return
+    stock = entero(datos.get('stock') or 0, 0, 100000, 'Stock inicial')
+    p = Producto.objects.create(**campos)
+    if stock:
+        mover_stock(usuario, p.pk, stock, 'Stock inicial', ahora)
+
+
+# ---------- reservas del salón ----------
+
+@transaction.atomic
+def crear_reserva(usuario, datos, ahora=None):
+    ahora = _ahora(ahora)
+    hoy = timezone.localdate(ahora)
+    try:
+        fecha = date.fromisoformat(texto(datos.get('fecha'), 10))
+    except ValueError:
+        fecha = None
+    if fecha is None or fecha < hoy:
+        raise ErrorApi('Elige una fecha desde hoy.')
+    paquete = next((p for p in Config.obtener()['paquetes'] if p['nombre'] == datos.get('paquete')), None)
+    if paquete is None:
+        raise ErrorApi('Elige un paquete.')
+    if Reserva.objects.filter(fecha=fecha).exists():
+        raise ErrorApi('Esa fecha ya está reservada.', 409)
+    if paquete['bloqueaPiscina'] and fecha == hoy and Cuenta.objects.filter(tipo='piscina').exists():
+        raise ErrorApi('Hay personas en la piscina. Cóbralas antes de alquilar hoy.', 409)
+    cliente = texto(datos.get('cliente'), 60)
+    if not cliente:
+        raise ErrorApi('Escribe el nombre del cliente.')
+    total = centavos(numero(datos.get('total'), 0, 1000000, 'Precio total'))
+    adelanto = centavos(numero(datos.get('adelanto') or 0, 0, float(total), 'Adelanto'))
+    reserva = Reserva.objects.create(fecha=fecha, paquete=paquete['nombre'], bloquea_piscina=paquete['bloqueaPiscina'], cliente=cliente,
+                                     telefono=texto(datos.get('telefono'), 20), total=total, pagado=adelanto, nota=texto(datos.get('nota'), 200))
+    if adelanto:
+        _registrar(usuario, 'Eventos', f'Adelanto de {cliente}, {fecha.isoformat()}', adelanto, _metodo(datos.get('metodo')), ahora)
+    return reserva
+
+
+@transaction.atomic
+def pagar_reserva(usuario, reserva_id, monto, metodo, ahora=None):
+    ahora = _ahora(ahora)
+    r = Reserva.objects.filter(pk=reserva_id).first()
+    if r is None or r.pagado >= r.total:
+        raise ErrorApi('Esa reserva no tiene saldo.', 409)
+    monto = centavos(numero(monto, 0.01, float(r.total - r.pagado), 'Monto'))
+    metodo = _metodo(metodo)
+    r.pagado += monto
+    r.save(update_fields=['pagado'])
+    _registrar(usuario, 'Eventos', f'Pago de {r.cliente}, {r.fecha.isoformat()}', monto, metodo, ahora)
+
+
+def anular_reserva(reserva_id):
+    """Libera la fecha. Lo ya cobrado sigue registrado en caja."""
+    Reserva.objects.filter(pk=reserva_id).delete()
