@@ -9,7 +9,7 @@ CLAVE = 'clave-de-prueba'
 
 @pytest.fixture(autouse=True)
 def limpiar_caches(settings):
-    settings.PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']   # pruebas más rápidas
+    settings.PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher', 'oasis.hashers.ScryptNodeHasher']   # pruebas más rápidas
     cache.clear()
     settings.CODIGO_INSTALACION = ''
     settings.CONFIAR_PROXY = False

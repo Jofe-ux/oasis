@@ -94,22 +94,29 @@ Reglas: tipos generados desde OpenAPI, nada de `any`, un solo cliente de API, er
   - **Cambio respecto al plan:** no se usó Tailwind ni shadcn. Se conservó la hoja de estilos del panel actual para que se vea igual y no haya que reaprender nada. Sí se usó Recharts, cargado solo al abrir Caja.
   - Pantallas de configuración con borrador: nada se envía hasta pulsar «Guardar cambios».
 
-### Etapa 6: Pasar los datos reales (S)
+### Etapa 6: Pasar los datos reales (S) — HECHA
 - Comando `manage.py importar_legacy ruta/oasis.db` que lee la base y las fotos de la versión actual.
 - Se compara con `esperado.json`: cantidad de filas, total cobrado por día, servicio y forma de pago, ganancia en productos, stock y reservas.
 - Las contraseñas se guardan como `sal:scrypt` y Django no las entiende: o se agrega un verificador propio, o cada usuario crea una contraseña nueva.
-- **Listo cuando:** los totales de caja de los últimos días coinciden al centavo.
+- **Listo cuando:** los totales de caja de los últimos días coinciden al centavo. Cumplido: `python manage.py importar_legacy ..\datos` importa y compara cantidades, sumas de cobros (total, costo, tiempo, productos), totales por día, stock y saldos de reservas; si algo no coincide, deshace todo.
+  - Con los datos de prueba coincidió con `esperado.json` (total 1.460, ganancia 108, porServicio y stock). Con una copia de la base real (1 usuario, sin movimientos) importó bien.
+  - **Contraseñas:** se escribió un verificador propio para el formato de Node (`oasis/hashers.py`). Nadie tiene que crear una contraseña nueva. Al primer inicio de sesión cada contraseña pasa al cifrado normal de Django.
+  - Los usuarios se guardan en minúsculas, porque Node no distinguía mayúsculas. El original nunca se modifica: se lee una copia.
 
-### Etapa 7: Publicación (M)
+### Etapa 7: Publicación (M) — PREPARADA, falta tu cuenta de Render
 - `render.yaml` nuevo: compilar el panel, `collectstatic`, `gunicorn`, disco en `/var/data`, comprobación de salud.
 - Pasar primero a una demostración, luego a producción, y recién entonces conectar el dominio de Cloudflare.
 - Respaldo semanal descargado y guardado fuera de Render.
 - **Listo cuando:** el dueño usa una jornada completa en paralelo con su método actual sin diferencias.
+  - Hecho: `render.yaml` (Python, un proceso, disco en `/var/data`), `build.sh` (instala dependencias y compila el panel; descarga Node si el servidor no lo trae) y ajustes de hosts y CSRF para Render.
+  - Falta, y depende de ti: crear el servicio desde Render (Blueprint) con tu cuenta, revisar el primer despliegue y recién después conectar el dominio. El script `build.sh` y el arranque no se pudieron probar en Linux desde aquí.
 
-### Etapa 8: Cierre (S)
+### Etapa 8: Cierre (S) — PARCIAL
 - Pruebas de punta a punta con Playwright de los 3 recorridos principales.
 - Cabeceras de seguridad y registro de errores.
 - Retirar `legacy/` solo después de dos semanas sin problemas.
+  - Decisión del dueño: el código de Node ya se quitó del repositorio (no hubo carpeta `legacy/`). Sigue en la etiqueta `v1-node` de Git, y se puede ver con `git show v1-node:server.js` o recuperar con `git checkout v1-node`.
+  - Pendiente: pruebas de punta a punta con Playwright y las cabeceras de seguridad.
 
 ## Riesgos y cómo se cubren
 | Riesgo | Cobertura |

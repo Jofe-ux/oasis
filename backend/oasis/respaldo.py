@@ -10,12 +10,12 @@ from django.core import serializers
 from django.db import transaction
 
 from .errores import ErrorApi
+from .fotos_nombres import NOMBRE_FOTO
 from .models import Cobro, Config, Cuenta, Movimiento, Producto, Reserva, Usuario
 
 VERSION = 2
 # Orden de restauración: lo que otros modelos referencian va primero.
 MODELOS = [Usuario, Config, Producto, Movimiento, Cuenta, Cobro, Reserva]
-NOMBRE_FOTO = re.compile(r'[\w.-]+\.(?:jpg|png|webp)', re.ASCII)
 
 
 def crear_respaldo():

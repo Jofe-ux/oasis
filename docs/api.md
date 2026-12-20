@@ -1,6 +1,6 @@
-# Contrato de la API (versión Node, etiqueta `v1-node`)
+# Contrato de la API
 
-Es la referencia que debe cumplir la API de Django. Fuente: `lib/api.js`.
+Es la referencia de la API de Django (la misma que tenía la versión en Node, etiqueta `v1-node`). El esquema OpenAPI sale de `python manage.py spectacular`. Una prueba comprueba que las rutas del código son exactamente las de este documento.
 
 ## Reglas generales
 - Todas las rutas empiezan con `/api/`.
@@ -22,14 +22,14 @@ Es la referencia que debe cumplir la API de Django. Fuente: `lib/api.js`.
 
 **Línea** (producto vendido o consumido): `{ producto: id, nombre, precio, costo, cantidad }`. El precio y el costo son los del momento.
 
-**Producto:** `{ id, nombre, categoria, precio, costo, stock, minimo, activo: 0 | 1 }`
+**Producto:** `{ id, nombre, categoria, precio, costo, stock, minimo, activo: boolean }`
 
-**Reserva:** `{ id, fecha, paquete, bloquea_piscina: 0 | 1, cliente, telefono, total, pagado, nota }`
+**Reserva:** `{ id, fecha, paquete, bloquea_piscina: boolean, cliente, telefono, total, pagado, nota }`
 
 **Cobro:** `{ id, cuando, dia, servicio: "Billar" | "Piscina" | "Venta" | "Eventos", detalle, tiempo, productos, total, costo, metodo, usuario }`
 - El cajero no recibe el campo `costo`.
 
-**Configuración:** secciones `negocio`, `apariencia`, `nosotros`, `servicios`, `galeria`, `horarios`, `preguntas`, `billar`, `piscina`, `paquetes`, `metodosPago`, `mostrarPrecios`. Valores iniciales en `lib/config-inicial.js`, reglas de validación en `lib/validar-config.js`.
+**Configuración:** secciones `negocio`, `apariencia`, `nosotros`, `servicios`, `galeria`, `horarios`, `preguntas`, `billar`, `piscina`, `paquetes`, `metodosPago`, `mostrarPrecios`. Valores iniciales en `backend/oasis/config_inicial.py`, reglas de validación en `backend/oasis/validar_config.py`.
 
 ## Rutas
 
@@ -94,7 +94,7 @@ Es la referencia que debe cumplir la API de Django. Fuente: `lib/api.js`.
 
 **POST `/api/foto`** `{ datos: "data:image/(jpeg|png|webp);base64,..." }` → `{ url: "/fotos/xxxx.ext" }`. Máximo 4 MB, se verifica el tipo real del archivo.
 
-**GET `/api/respaldo`** → descarga `oasis-AAAA-MM-DD.respaldo.json` con `{ oasis: 1, creado, base: base64, fotos: { nombre: base64 } }`, sin sesiones abiertas.
+**GET `/api/respaldo`** → descarga `oasis-AAAA-MM-DD.respaldo.json` con `{ oasis: 2, creado, datos: [...], fotos: { nombre: base64 } }`. Se restaura con `python manage.py restaurar` en una instalación vacía.
 
 **GET `/api/usuarios`** → `[Usuario]`
 
@@ -105,6 +105,6 @@ Es la referencia que debe cumplir la API de Django. Fuente: `lib/api.js`.
 **POST `/api/usuarios/borrar`** `{ id }` → `{}`. No se puede borrar la propia cuenta.
 
 ## Otras rutas del servidor (no son API)
-- `/` y `/panel`: páginas.
+- `/` (web pública) y `/panel` (panel de React): páginas.
 - `/fotos/<archivo>`: fotos subidas, caché larga.
-- `/img/...`, `/*.js`, `/*.css`: archivos estáticos.
+- `/img/...`, `/web.js`, `/web.css`, `/panel/assets/...`: archivos estáticos.

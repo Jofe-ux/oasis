@@ -17,6 +17,13 @@ if not SECRET_KEY:
     raise RuntimeError('Falta definir SECRET_KEY (o DEBUG=1 solo para desarrollo).')
 
 ALLOWED_HOSTS = [h for h in entorno('ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',') if h]
+CSRF_TRUSTED_ORIGINS = []
+# Render da su propia dirección (algo.onrender.com). Un dominio propio se agrega en ALLOWED_HOSTS.
+if entorno('RENDER_EXTERNAL_HOSTNAME'):
+    ALLOWED_HOSTS.append(entorno('RENDER_EXTERNAL_HOSTNAME'))
+for _host in ALLOWED_HOSTS:
+    if _host not in ('localhost', '127.0.0.1', 'testserver'):
+        CSRF_TRUSTED_ORIGINS.append(f'https://{_host}')
 
 # Render pone todas las visitas detrás de su proxy: la dirección real viene en X-Forwarded-For.
 CONFIAR_PROXY = bool(entorno('RENDER')) or entorno('CONFIAR_PROXY') == '1'
@@ -96,6 +103,10 @@ REST_FRAMEWORK = {
     'TEST_REQUEST_DEFAULT_FORMAT': 'json',
 }
 
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'oasis.hashers.ScryptNodeHasher',   # solo para las contraseñas traídas de la versión anterior
+]
 AUTH_PASSWORD_VALIDATORS = []   # la regla (8 a 100 caracteres) está en oasis.validaciones
 STATIC_URL = '/static/'
 # Archivos de la web pública (hoja de estilos, script, imágenes): se sirven desde la raíz del sitio.
